@@ -54,6 +54,7 @@ public class Puzzle03 : Puzzle<string, long>
     public override long SolvePart2()
     {
         var squareCount = 0;
+        var squares = new HashSet<(Point, Point, Point, Point)>();
 
         for (var x1 = 0; x1 <= Boundary!.MaxX; x1++)
         {
@@ -74,7 +75,7 @@ public class Puzzle03 : Puzzle<string, long>
                     for (var y3 = y1 + 1; y3 <= Boundary.MaxY!.Value; y3++)
                     {
                         var corner3rd = new Point(x3, y3);
-                        
+
                         if (InputMap[corner3rd] == '.')
                         {
                             // No tree at this point, move to the next candidate for a 3rd corner
@@ -83,60 +84,40 @@ public class Puzzle03 : Puzzle<string, long>
 
                         var distanceX = corner3rd.X - corner1st.X;
                         var distanceY = corner3rd.Y - corner1st.Y;
-                        Point corner2nd;
-                        Point corner4th;
-                        if (distanceX == 0)
+                        var diagonalDistance = corner1st.ManhattanDistanceTo(corner3rd);
+                        var distanceTo2nd = diagonalDistance - Math.Abs(distanceX);
+                        for (var dx2nd = 1; dx2nd <= distanceTo2nd; dx2nd++)
                         {
-                            // 1st and 3rd corner are dirctly above eachother, 2nd and 4th are in the middle
-                            var halfY = distanceY / 2;
+                            var dy2nd = distanceTo2nd - dx2nd;
+                            var corner2nd = new Point(corner1st.X + dx2nd, corner1st.Y + dy2nd);
+                            var corner4th = new Point(corner1st.X - dy2nd, corner1st.Y + dx2nd);
 
-                            corner2nd = new Point(corner1st.X + halfY, corner1st.Y + halfY);
-                            if (InputMap[corner2nd] == '.')
-                            {
-                                // No tree in 2nd corner, skip this
-                            }
-
-                            corner4th = corner2nd with { X = corner1st.X - halfY };
-                            if (InputMap[corner4th] == '#')
+                            var otherDiagonalDistance = corner2nd.ManhattanDistanceTo(corner4th);
+                            var distTo2nd = corner1st.ManhattanDistanceTo(corner2nd);
+                            var distTo3rd = corner2nd.ManhattanDistanceTo(corner3rd);
+                            var distTo4th = corner3rd.ManhattanDistanceTo(corner4th);
+                            var distTo1st = corner4th.ManhattanDistanceTo(corner1st);
+                            if (// With equal diagonal distances, we have our square
+                                diagonalDistance == otherDiagonalDistance &&
+                                // The second corner is a tree
+                                InputMap.TryGetValue(corner2nd, out var value2nd) && value2nd == '#' &&
+                                // And the fourth corner is also a tree
+                                InputMap.TryGetValue(corner4th, out var value4th) && value4th == '#' &&
+                                distTo2nd == distTo3rd &&
+                                distTo2nd == distTo4th &&
+                                distTo2nd == distTo1st)
                             {
                                 squareCount++;
-                                // TODO: Do we also need to keep track of all squares, so we don't get any duplicates?
-                                continue;
+                                break;
                             }
                         }
-                        else
-                        {
-                            var diagnoalDistance = corner1st.ManhattanDistanceTo(corner3rd);
-                            for (var xDelta = 1; xDelta < diagnoalDistance; xDelta++)
-                            {
-                                var yDelta = diagnoalDistance - xDelta;
-                            }
-                        }
-                        // corner2nd = corner1st with { X = corner3rd.X };
-                        // corner4th = corner1st with { Y = corner3rd.Y };
                     }
                 }
-
-                // // If TryGetValue fails, we're outside the map
-                // while (InputMap.TryGetValue(corner3rd, out var value))
-                // {
-                //     if (value == '#')
-                //     {
-                //         // corner1st and corner3rd both have trees, so we now only need to check the 2nd and 4th corner
-                //         var corner2nd = corner1st with { X = corner3rd.X };
-                //         var corner4th = corner1st with { Y = corner3rd.Y };
-                //         if (InputMap[corner2nd] == '#' && InputMap[corner4th] == '#')
-                //         {
-                //             squareCount++;
-                //         }
-                //     }
-
-                //     // In any case, we continue to the next diagonal corner
-                //     corner3rd = corner3rd.Get(Direction.SE);
-                // }
             }
         }
-        
+
+        // 680 is too low
+        // 1371 is too high
         return squareCount;
     }
 
