@@ -54,7 +54,10 @@ public class Puzzle03 : Puzzle<string, long>
     public override long SolvePart2()
     {
         var squareCount = 0;
-        var squares = new HashSet<(Point, Point, Point, Point)>();
+        var trees = InputMap
+            .Where(item => item.Value == '#')
+            .Select(item => item.Key)
+            .ToHashSet();
 
         for (var x1 = 0; x1 <= Boundary!.MaxX; x1++)
         {
@@ -63,7 +66,7 @@ public class Puzzle03 : Puzzle<string, long>
                 // The upper-left corner in a possible square
                 var corner1st = new Point(x1, y1);
 
-                if (InputMap[corner1st] == '.')
+                if (!trees.Contains(corner1st))
                 {
                     // No tree at this point, so we just continue to the next point in the map
                     continue;
@@ -76,14 +79,13 @@ public class Puzzle03 : Puzzle<string, long>
                     {
                         var corner3rd = new Point(x3, y3);
 
-                        if (InputMap[corner3rd] == '.')
+                        if (!trees.Contains(corner3rd))
                         {
                             // No tree at this point, move to the next candidate for a 3rd corner
                             continue;
                         }
 
                         var distanceX = corner3rd.X - corner1st.X;
-                        var distanceY = corner3rd.Y - corner1st.Y;
                         var diagonalDistance = corner1st.ManhattanDistanceTo(corner3rd);
                         var distanceTo2nd = diagonalDistance - Math.Abs(distanceX);
                         for (var dx2nd = 1; dx2nd <= distanceTo2nd; dx2nd++)
@@ -92,8 +94,7 @@ public class Puzzle03 : Puzzle<string, long>
                             var corner2nd = new Point(corner1st.X + dx2nd, corner1st.Y + dy2nd);
                             var corner4th = new Point(corner1st.X - dy2nd, corner1st.Y + dx2nd);
 
-                            if (!InputMap.TryGetValue(corner2nd, out var value2nd) || value2nd == '.' ||
-                                !InputMap.TryGetValue(corner4th, out var value4th) || value4th == '.')
+                            if (!trees.Contains(corner2nd) || !trees.Contains(corner4th))
                             {
                                 continue;
                             }
@@ -103,9 +104,7 @@ public class Puzzle03 : Puzzle<string, long>
                             var distTo3rd = corner2nd.ManhattanDistanceTo(corner3rd);
                             var distTo4th = corner3rd.ManhattanDistanceTo(corner4th);
                             var distTo1st = corner4th.ManhattanDistanceTo(corner1st);
-                            if (distTo2nd == distTo3rd &&
-                                distTo2nd == distTo4th &&
-                                distTo2nd == distTo1st)
+                            if (distTo2nd == distTo3rd && distTo2nd == distTo4th && distTo2nd == distTo1st)
                             {
                                 squareCount++;
                                 break;
