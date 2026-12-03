@@ -47,12 +47,75 @@ public class Puzzle03 : Puzzle<string, long>
                 }
             }
         }
+
         return squareCount;
     }
 
     public override long SolvePart2()
     {
-        throw new NotImplementedException();
+        var squareCount = 0;
+        var trees = InputMap
+            .Where(item => item.Value == '#')
+            .Select(item => item.Key)
+            .ToHashSet();
+
+        for (var x1 = 0; x1 <= Boundary!.MaxX; x1++)
+        {
+            for (var y1 = 0; y1 <= Boundary.MaxY!.Value; y1++)
+            {
+                // The upper-left corner in a possible square
+                var corner1st = new Point(x1, y1);
+
+                if (!trees.Contains(corner1st))
+                {
+                    // No tree at this point, so we just continue to the next point in the map
+                    continue;
+                }
+
+                // With rotated squares, every other point below (regardless of left or right) might be a 3rd corner
+                for (var x3 = 0; x3 <= Boundary.MaxX!.Value; x3++)
+                {
+                    for (var y3 = y1 + 1; y3 <= Boundary.MaxY!.Value; y3++)
+                    {
+                        var corner3rd = new Point(x3, y3);
+
+                        if (!trees.Contains(corner3rd))
+                        {
+                            // No tree at this point, move to the next candidate for a 3rd corner
+                            continue;
+                        }
+
+                        var distanceX = corner3rd.X - corner1st.X;
+                        var diagonalDistance = corner1st.ManhattanDistanceTo(corner3rd);
+                        var distanceTo2nd = diagonalDistance - Math.Abs(distanceX);
+                        for (var dx2nd = 1; dx2nd <= distanceTo2nd; dx2nd++)
+                        {
+                            var dy2nd = distanceTo2nd - dx2nd;
+                            var corner2nd = new Point(corner1st.X + dx2nd, corner1st.Y + dy2nd);
+                            var corner4th = new Point(corner1st.X - dy2nd, corner1st.Y + dx2nd);
+
+                            if (!trees.Contains(corner2nd) || !trees.Contains(corner4th))
+                            {
+                                continue;
+                            }
+
+                            // var otherDiagonalDistance = corner2nd.ManhattanDistanceTo(corner4th);
+                            var distTo2nd = corner1st.ManhattanDistanceTo(corner2nd);
+                            var distTo3rd = corner2nd.ManhattanDistanceTo(corner3rd);
+                            var distTo4th = corner3rd.ManhattanDistanceTo(corner4th);
+                            var distTo1st = corner4th.ManhattanDistanceTo(corner1st);
+                            if (distTo2nd == distTo3rd && distTo2nd == distTo4th && distTo2nd == distTo1st)
+                            {
+                                squareCount++;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return squareCount;
     }
 
     protected internal override string ParseInput(string inputItem)

@@ -80,8 +80,10 @@ public abstract class Puzzle<TInput, TResult>(int id) : IPuzzle
         var columns = (InputEntries[0] as string)!.Length;
         Boundary = new Boundary
         {
-            MinX = 0, MaxX = columns - 1,
-            MinY = 0, MaxY = rows - 1
+            MinX = 0,
+            MaxX = columns - 1,
+            MinY = 0,
+            MaxY = rows - 1
         };
 
         for (var y = 0; y < rows; y++)
@@ -116,14 +118,14 @@ public abstract class Puzzle<TInput, TResult>(int id) : IPuzzle
     private Stopwatch _stopwatch = Stopwatch.StartNew();
 
     protected bool _logProgress = false;
-    
+
     protected void LogProgress(string message)
     {
         if (!_logProgress)
         {
             return;
         }
-        
+
         Console.WriteLine($"{DateTime.Now.TimeOfDay:hh\\:mm\\:ss} (+{_stopwatch.Elapsed:mm\\:ss\\.fff}): {message}");
         _stopwatch.Restart();
     }
@@ -185,7 +187,7 @@ public abstract class Puzzle<TInput, TResult>(int id) : IPuzzle
             // Let the normal execution continue...
             return;
         }
-        
+
         throw new HardCodedResultException(hardCodedResult, message);
     }
 
