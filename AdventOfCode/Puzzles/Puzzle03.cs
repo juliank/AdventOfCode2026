@@ -92,18 +92,18 @@ public class Puzzle03 : Puzzle<string, long>
                             var corner2nd = new Point(corner1st.X + dx2nd, corner1st.Y + dy2nd);
                             var corner4th = new Point(corner1st.X - dy2nd, corner1st.Y + dx2nd);
 
-                            var otherDiagonalDistance = corner2nd.ManhattanDistanceTo(corner4th);
+                            if (!InputMap.TryGetValue(corner2nd, out var value2nd) || value2nd == '.' ||
+                                !InputMap.TryGetValue(corner4th, out var value4th) || value4th == '.')
+                            {
+                                continue;
+                            }
+
+                            // var otherDiagonalDistance = corner2nd.ManhattanDistanceTo(corner4th);
                             var distTo2nd = corner1st.ManhattanDistanceTo(corner2nd);
                             var distTo3rd = corner2nd.ManhattanDistanceTo(corner3rd);
                             var distTo4th = corner3rd.ManhattanDistanceTo(corner4th);
                             var distTo1st = corner4th.ManhattanDistanceTo(corner1st);
-                            if (// With equal diagonal distances, we have our square
-                                diagonalDistance == otherDiagonalDistance &&
-                                // The second corner is a tree
-                                InputMap.TryGetValue(corner2nd, out var value2nd) && value2nd == '#' &&
-                                // And the fourth corner is also a tree
-                                InputMap.TryGetValue(corner4th, out var value4th) && value4th == '#' &&
-                                distTo2nd == distTo3rd &&
+                            if (distTo2nd == distTo3rd &&
                                 distTo2nd == distTo4th &&
                                 distTo2nd == distTo1st)
                             {
@@ -116,8 +116,6 @@ public class Puzzle03 : Puzzle<string, long>
             }
         }
 
-        // 680 is too low
-        // 1371 is too high
         return squareCount;
     }
 
