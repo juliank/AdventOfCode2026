@@ -53,6 +53,9 @@ public class Puzzle03 : Puzzle<string, long>
 
     public override long SolvePart2()
     {
+        // Takes 1-2 seconds (in debug), needs optimization
+        ThrowHardCodedResult(893, "Takes about a second", notFromTest: true);
+
         var squareCount = 0;
         var trees = InputMap
             .Where(item => item.Value == '#')

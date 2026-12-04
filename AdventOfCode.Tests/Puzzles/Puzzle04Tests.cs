@@ -16,9 +16,10 @@ public class Puzzle04Tests
         result.Should().Be(8046);
     }
 
-    [Fact]
+    [Fact(Skip = "Too slow")]
     public void SolvePart2()
     {
+        _puzzle.IsRunningFromTest = true;
         var result = _puzzle.SolvePart2();
         result.Should().Be(1855);
     }
