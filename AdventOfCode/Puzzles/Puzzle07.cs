@@ -22,7 +22,46 @@ public class Puzzle07 : Puzzle<Puzzle07.Location, string>
 
     public override string SolvePart2()
     {
-        throw new NotImplementedException();
+        // throw new NotImplementedException();
+        foreach (var location in InputEntries)
+        {
+            Locations[location.Name] = location;
+        }
+
+        // Also add all relative locations as the opposite
+        foreach (var relativeLocation in InputEntries.Where(ie => ie.Type == LocationType.Relative))
+        {
+            if (Locations.ContainsKey(relativeLocation.A!))
+            {
+                // We already have this location in our dictionary, no need to add it again
+                continue;
+            }
+
+            var xA = relativeLocation!.RelativeToA!.Value.X * -1;
+            var yA = relativeLocation!.RelativeToA!.Value.Y * -1;
+            var location = Location.CreateRelative(relativeLocation.A!, relativeLocation.Name, new Point(xA, yA));
+            Locations[relativeLocation.A!] = location;
+            // var a = Locations[A!];
+            // var aLocation = a.GetLocation();
+            // if (Type == LocationType.Relative)
+            // {
+            //     var x = aLocation.X + _relativeToA!.Value.X;
+            //     var y = aLocation.Y + _relativeToA!.Value.Y;
+                
+            //     _location = new Point(x, y);
+            //     return _location.Value;
+            // }
+        }
+
+        var shovel = Locations["SHOVEL"];
+        _ = shovel.GetLocation();
+        // X is between VHMPWK and JKFRJW
+        // NGSRPC is between JKFRJW and VHMPWK
+        // NGSRPC is +94,+163 from WDMHW
+        // var x = Locations["X"];
+        var x = Locations["NGSRPC"];
+        var xLocation = x.GetLocation();
+        return $"{xLocation.X},{xLocation.Y}";
     }
 
     protected internal override Location ParseInput(string inputItem)
@@ -34,14 +73,17 @@ public class Puzzle07 : Puzzle<Puzzle07.Location, string>
 
     public record Location(string Name, LocationType Type)
     {
-        // Names of the first and second reference points (if any) for this point
-        private string? _a, _b;
-
-        // If _a is given, this is the relative distance to _a
-        private Point? _relativeToA;
-
         // The location of this point, when known
         private Point? _location;
+
+        // Names of the first reference point (if any) for this point
+        public string? A { get; private set; }
+        
+        // Names of the second reference point (if any) for this point
+        public string? B { get; private set; }
+        
+        // If _a is given, this is the relative distance to _a
+        public Point? RelativeToA { get; private set; }
 
         public Point GetLocation()
         {
@@ -50,19 +92,19 @@ public class Puzzle07 : Puzzle<Puzzle07.Location, string>
                 return _location.Value;
             }
 
-            var a = Locations[_a!];
+            var a = Locations[A!];
             var aLocation = a.GetLocation();
             if (Type == LocationType.Relative)
             {
-                var x = aLocation.X + _relativeToA!.Value.X;
-                var y = aLocation.Y + _relativeToA!.Value.Y;
+                var x = aLocation.X + RelativeToA!.Value.X;
+                var y = aLocation.Y + RelativeToA!.Value.Y;
                 
                 _location = new Point(x, y);
                 return _location.Value;
             }
             else // LocationType.Between
             {
-                var b = Locations[_b!];
+                var b = Locations[B!];
                 var bLocation = b.GetLocation();
 
                 var midX = (bLocation.X - aLocation.X) / 2;
@@ -102,18 +144,28 @@ public class Puzzle07 : Puzzle<Puzzle07.Location, string>
             else if(type == LocationType.Relative)
             {
                 // For RELATIVE location types, the name of the relative point is the last item of the input string
-                location._a = inputParts[^1];
+                location.A = inputParts[^1];
                 // ... and the relative postion is the second item
                 var p = inputParts[2].Split(',');
-                location._relativeToA = new Point(int.Parse(p[0]), int.Parse(p[1]));
+                location.RelativeToA = new Point(int.Parse(p[0]), int.Parse(p[1]));
             }
             else // LocationType.Between
             {
                 // For BETWEEN location types, the two relative points are the last and third last items of the input string
-                location._a = inputParts[^1];
-                location._b = inputParts[^3];
+                location.A = inputParts[^1];
+                location.B = inputParts[^3];
             }
 
+            return location;
+        }
+
+        public static Location CreateRelative(string name, string relativeTo, Point relation)
+        {
+            var location = new Location(name, LocationType.Relative)
+            {
+                A = relativeTo,
+                RelativeToA = relation
+            };
             return location;
         }
     }
